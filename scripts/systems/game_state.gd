@@ -19,11 +19,15 @@ var mission_time := 0.0
 var flags := {}              # mission flags e.g. &"has_key"
 var mouse_sensitivity := 0.0025
 var autotest := false
+var shots_dir := ""
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_input()
 	autotest = "--autotest" in OS.get_cmdline_user_args()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--shots="):
+			shots_dir = a.substr(8)
 
 func reset() -> void:
 	phase = Phase.CASING

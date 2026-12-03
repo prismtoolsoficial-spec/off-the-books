@@ -70,10 +70,19 @@ func _run() -> void:
 	if door:
 		door.interact(p)
 		await wait(0.8)
-		check("door opens", door.is_open and abs(door.rotation.y) > 1.0)
+		check("door opens", door.is_open and abs(door.swing_angle()) > 1.0)
+		var q := PhysicsRayQueryParameters3D.create(Vector3(-0.5, 1.2, 5.6), Vector3(-0.5, 1.2, 6.6))
+		q.collision_mask = MatLib.L_WORLD
+		var hq := get_viewport().get_world_3d().direct_space_state.intersect_ray(q)
+		if not hq.is_empty():
+			print("  door ray hit: ", hq.collider, " ", hq.collider.get_parent(), " at ", hq.position)
+		check("open door collision moved out of the doorway", hq.is_empty())
 		door.interact(p)
 		await wait(0.8)
-		check("door closes", not door.is_open and abs(door.rotation.y) < 0.1)
+		check("door closes", not door.is_open and abs(door.swing_angle()) < 0.1)
+		var q2 := PhysicsRayQueryParameters3D.create(Vector3(-0.5, 1.2, 5.6), Vector3(-0.5, 1.2, 6.6))
+		q2.collision_mask = MatLib.L_WORLD
+		check("closed door blocks the doorway", not get_viewport().get_world_3d().direct_space_state.intersect_ray(q2).is_empty())
 	# pickup / throw
 	var prop: Prop = null
 	for b in get_tree().get_nodes_in_group("prop"):
@@ -145,14 +154,33 @@ func _run() -> void:
 	check("safe open", Game.has_flag(&"safe_open"))
 	var bags := get_tree().get_nodes_in_group("loot_bag")
 	check("2 cash bags spawned", bags.size() == 2)
-	# deliver bags to the van
+	# the player must be able to reach the bags through the open safe door
+	p.global_position = safe.global_position + Vector3(0, 0.05, 1.3)
+	p.rotation.y = 0.0
+	p._pitch = deg_to_rad(-35)
+	p.head.rotation.x = p._pitch
+	await wait(0.4)
+	check("cash bag reachable in open safe ('%s')" % p.interactor.prompt, "cash bag" in p.interactor.prompt)
+	# deliver both bags to the van by carrying them, like a player would
 	var van: Node3D = main.level.get_node("GetawayVan")
-	for i in bags.size():
-		bags[i].global_position = van.to_global(Vector3(-0.8 - i * 0.7, 1.4, 0))
+	for i in 2:
+		p.global_position = Vector3(-4.5 + (i - 0.5) * 0.6, 0.05, 10.3)
+		p.rotation.y = PI  # face the van's open rear doors (+Z)
+		p._pitch = deg_to_rad(-10)
+		p.head.rotation.x = p._pitch
+		await wait(0.2)
+		bags[i].sleeping = false
+		bags[i].global_position = p.camera.global_position + p.look_dir() * 1.2
 		bags[i].linear_velocity = Vector3.ZERO
-		await wait(0.4)
-	await wait(1.0)
-	check("bags secured in van (%d)" % Game.bags_secured, Game.bags_secured == 2)
+		p.interactor.grab(bags[i])
+		check("carrying heavy bag %d" % (i + 1), p.interactor.is_holding_heavy())
+		Input.action_press("move_forward")
+		await wait(0.7)
+		Input.action_release("move_forward")
+		await wait(0.3)
+		p.interactor.throw()
+		await wait(1.2)
+		check("bag %d secured in van (player z=%.2f)" % [i + 1, p.global_position.z], Game.bags_secured >= i + 1)
 	await wait(0.5)
 	check("objective at escape step", main.mission.index == 6)
 	# escape

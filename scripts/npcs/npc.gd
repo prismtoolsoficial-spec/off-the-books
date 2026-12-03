@@ -64,7 +64,7 @@ func _ready() -> void:
 	_icon.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_icon.font_size = 96
 	_icon.outline_size = 18
-	_icon.pixel_size = 0.004
+	_icon.pixel_size = 0.003
 	_icon.position.y = 2.15
 	_icon.no_depth_test = true
 	add_child(_icon)
@@ -72,7 +72,7 @@ func _ready() -> void:
 	_speech.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_speech.font_size = 34
 	_speech.outline_size = 10
-	_speech.pixel_size = 0.004
+	_speech.pixel_size = 0.0022
 	_speech.position.y = 1.95
 	_speech.modulate = Color(1, 1, 1, 0)
 	_speech.outline_modulate = Color(0, 0, 0, 0)
@@ -184,6 +184,8 @@ func _on_gunshot(origin: Vector3, _shooter: Node) -> void:
 		_threat(origin, true)
 
 func _on_noise(origin: Vector3, radius: float, _kind: StringName) -> void:
+	if Game.mission_time < 3.0:
+		return
 	if not is_calm() or global_position.distance_to(origin) > radius:
 		return
 	if Game.phase == Game.Phase.HEIST:
@@ -357,7 +359,14 @@ func _physics_process(delta: float) -> void:
 		_stuck_t += delta
 		if _stuck_t > 1.0:
 			if global_position.distance_to(_last_pos) < 0.25:
-				_path_i += 1
+				# blocked: open any nearby door first, then skip the waypoint
+				var opened := false
+				for d in get_tree().get_nodes_in_group("door"):
+					if not d.is_open and d.global_position.distance_to(global_position) < 2.2:
+						d.open_for_npc()
+						opened = true
+				if not opened:
+					_path_i += 1
 			_last_pos = global_position
 			_stuck_t = 0.0
 	velocity.x = hv.x

@@ -39,7 +39,7 @@ func _ready() -> void:
 	ver.position = Vector2(-280, -36)
 	add_child(ver)
 	play.grab_focus()
-	if Game.autotest or "--shots" in OS.get_cmdline_user_args() or "--direct" in OS.get_cmdline_user_args():
+	if Game.autotest or Game.shots_dir != "" or "--direct" in OS.get_cmdline_user_args():
 		_play.call_deferred()
 
 func _play() -> void:

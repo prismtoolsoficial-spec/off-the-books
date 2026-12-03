@@ -31,8 +31,8 @@ func _ready() -> void:
 	# open rear doors
 	BuildUtils.box(self, Vector3(0.06, 1.7, W / 2), Vector3(-3.3, 1.45, W / 2 + 0.45), "van", Vector3(0, 80, 0))
 	BuildUtils.box(self, Vector3(0.06, 1.7, W / 2), Vector3(-3.3, 1.45, -W / 2 - 0.45), "van", Vector3(0, -80, 0))
-	BuildUtils.label(self, "R&J PLUMBING", Vector3(-0.5, 1.6, W / 2 + 0.05), 90, Color(0.15, 0.25, 0.5))
-	BuildUtils.label(self, "R&J PLUMBING", Vector3(-0.5, 1.6, -W / 2 - 0.05), 90, Color(0.15, 0.25, 0.5), Vector3(0, 180, 0))
+	BuildUtils.label(self, "R&J PLUMBING", Vector3(-0.5, 1.6, W / 2 + 0.05), 48, Color(0.15, 0.25, 0.5))
+	BuildUtils.label(self, "R&J PLUMBING", Vector3(-0.5, 1.6, -W / 2 - 0.05), 48, Color(0.15, 0.25, 0.5), Vector3(0, 180, 0))
 	var l := OmniLight3D.new()
 	l.position = Vector3(-0.8, 2.0, 0)
 	l.light_color = Color(1.0, 0.85, 0.6)

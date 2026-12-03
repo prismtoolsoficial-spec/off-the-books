@@ -12,6 +12,7 @@ var hair := Color(0.15, 0.1, 0.07)
 var hat := false
 var apron := false
 var height_scale := 1.0
+var kneel_on_surrender := true
 
 var rig: Node3D
 var hips: Node3D
@@ -159,9 +160,10 @@ func animate(delta: float, speed: float) -> void:
 			arm_x_l = PI * 0.92 + sin(_t * 9.0) * 0.04  # trembling
 			arm_x_r = PI * 0.92 - sin(_t * 9.0) * 0.04
 			arm_z = 0.35
-			rig_y = -0.42  # kneeling
-			leg_lx = 0.15
-			leg_rx = 0.15
+			if kneel_on_surrender:
+				rig_y = -0.42  # kneeling
+				leg_lx = 0.15
+				leg_rx = 0.15
 			head_x = 0.25
 		Pose.COWER:
 			arm_x_l = PI * 0.75

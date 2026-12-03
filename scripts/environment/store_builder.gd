@@ -174,7 +174,7 @@ func _fill_shelf(x: float, z0: float, z1: float, y: float, face: float, depth :=
 	var z := z0 + 0.12
 	var cell := rng.randi_range(0, 15)
 	var run := 0
-	while z < z1 - 0.1:
+	while z + 0.24 < z1 - 0.06:
 		if run <= 0:
 			cell = rng.randi_range(0, 15)
 			run = rng.randi_range(3, 7)
@@ -208,7 +208,8 @@ func _gondola(x: float, z0: float, z1: float) -> void:
 		var ez := (z1 + 0.02) if e > 0 else (z0 - 0.02)
 		B.mesh_box(self, Vector3(0.9, 1.75, 0.04), Vector3(x, 0.875, ez), "shelf")
 		B.mesh_box(self, Vector3(0.9, 0.3, 0.06), Vector3(x, 1.9, ez), "shelf_edge")
-	B.label(self, ["SNACKS", "CANDY · CHIPS", "HOUSEHOLD"][int(x + 6) % 3], Vector3(x, 1.9, z1 + 0.06), 44, Color(0.95, 0.95, 0.9))
+	var names := {-5.6: "SNACKS", -3.2: "CANDY  ·  CHIPS", -0.8: "HOUSEHOLD"}
+	B.label(self, names.get(x, "AISLE"), Vector3(x, 1.9, z1 + 0.1), 24, Color(0.95, 0.95, 0.9))
 
 func _build_sales_floor() -> void:
 	for gx in [-5.6, -3.2, -0.8]:
@@ -286,7 +287,7 @@ func _fridges() -> void:
 	var cx := x0 + n * w / 2
 	B.box(self, Vector3(n * w, 2.3, 0.8), Vector3(cx, 1.15, z), "trim_dark")
 	B.mesh_box(self, Vector3(n * w, 0.5, 0.85), Vector3(cx, 2.55, z), "trim_green")
-	var lbl := B.label(self, "COLD DRINKS  ·  DAIRY  ·  ENERGY", Vector3(cx, 2.55, z + 0.43), 64, Color(1, 1, 1))
+	var lbl := B.label(self, "COLD DRINKS  ·  DAIRY  ·  ENERGY", Vector3(cx, 2.55, z + 0.43), 44, Color(1, 1, 1))
 	lbl.modulate = Color(1.5, 1.5, 1.5)
 	for i in n:
 		var dx := x0 + i * w + w / 2
@@ -319,7 +320,8 @@ func _build_counter() -> void:
 	B.mesh_box(self, Vector3(0.4, 0.15, 0.4), Vector3(4.0, 1.12, 4.2), "trim_dark")
 	B.mesh_box(self, Vector3(0.3, 0.18, 0.04), Vector3(3.9, 1.3, 4.2), "trim_dark", Vector3(0, 90, -15))
 	# lotto display + impulse buys
-	B.mesh_box(self, Vector3(0.3, 0.35, 0.6), Vector3(3.95, 1.22, 1.3), MatLib.decal_tex("poster_lotto.png"))
+	B.mesh_box(self, Vector3(0.2, 0.3, 0.4), Vector3(3.95, 1.2, 1.25), MatLib.color(Color(0.1, 0.2, 0.5), 0.5))
+	B.quad(self, Vector2(0.27, 0.4), Vector3(3.84, 1.25, 1.25), MatLib.decal_tex("poster_lotto.png"), Vector3(0, -90, 0))
 	var tickets := LevelProps.make_small_loot("lotto tickets", 150, Vector3(0.12, 0.05, 0.2), MatLib.color(Color(0.95, 0.8, 0.2), 0.6))
 	tickets.position = Vector3(4.05, 1.08, 1.75)
 	add_child(tickets)

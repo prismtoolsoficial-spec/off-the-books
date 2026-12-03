@@ -16,24 +16,27 @@ func _ready() -> void:
 	_wall(Vector3(s.x, 0.08, s.z), Vector3(0, s.y - 0.04, 0))
 	_wall(Vector3(s.x, 0.12, s.z), Vector3(0, 0.06, 0))
 	BuildUtils.mesh_box(self, Vector3(s.x - 0.16, 0.04, s.z - 0.15), Vector3(0, 0.55, 0), "metal_dark")
-	_door = Node3D.new()
-	_door.position = Vector3(-s.x / 2, 0, s.z / 2)
-	add_child(_door)
+	# The door body itself sits on the hinge and rotates (keeps collision in sync).
 	var db := AnimatableBody3D.new()
 	db.collision_layer = MatLib.L_WORLD | MatLib.L_INTERACT
-	db.position = Vector3(s.x / 2, s.y / 2, 0.05)
-	_door.add_child(db)
+	db.position = Vector3(-s.x / 2, 0, s.z / 2)
+	add_child(db)
+	_door = db
 	db.add_to_group("interactable")
 	db.set_meta("owner_node", self)
+	var vis := Node3D.new()
+	vis.position = Vector3(s.x / 2, s.y / 2, 0.05)
+	db.add_child(vis)
 	var cs := CollisionShape3D.new()
 	var bs := BoxShape3D.new()
 	bs.size = Vector3(s.x, s.y, 0.1)
 	cs.shape = bs
+	cs.position = vis.position
 	db.add_child(cs)
-	BuildUtils.mesh_box(db, Vector3(s.x, s.y, 0.1), Vector3.ZERO, "safe")
-	BuildUtils.cylinder(db, 0.11, 0.05, Vector3(0.1, 0.1, 0.07), "metal", Vector3(90, 0, 0), 20)
-	BuildUtils.mesh_box(db, Vector3(0.05, 0.25, 0.05), Vector3(-0.2, 0.1, 0.08), "metal")
-	BuildUtils.label(db, "STEELGUARD", Vector3(0, 0.4, 0.052), 28, Color(0.8, 0.7, 0.3))
+	BuildUtils.mesh_box(vis, Vector3(s.x, s.y, 0.1), Vector3.ZERO, "safe")
+	BuildUtils.cylinder(vis, 0.11, 0.05, Vector3(0.1, 0.1, 0.07), "metal", Vector3(90, 0, 0), 20)
+	BuildUtils.mesh_box(vis, Vector3(0.05, 0.25, 0.05), Vector3(-0.2, 0.1, 0.08), "metal")
+	BuildUtils.label(vis, "STEELGUARD", Vector3(0, 0.4, 0.052), 28, Color(0.8, 0.7, 0.3))
 
 func _wall(size: Vector3, pos: Vector3) -> void:
 	var cs := CollisionShape3D.new()

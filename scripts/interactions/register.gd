@@ -19,7 +19,7 @@ func _ready() -> void:
 	BuildUtils.mesh_box(self, Vector3(0.45, 0.12, 0.45), Vector3(0, 0.06, 0), "trim_dark")
 	_drawer = BuildUtils.mesh_box(self, Vector3(0.4, 0.08, 0.4), Vector3(0, 0.06, 0.0), "metal_dark")
 	BuildUtils.mesh_box(self, Vector3(0.36, 0.16, 0.22), Vector3(0, 0.2, -0.08), "trim_dark", Vector3(-25, 0, 0))
-	BuildUtils.mesh_box(self, Vector3(0.28, 0.14, 0.02), Vector3(0, 0.34, -0.12), MatLib.emissive(Color(0.2, 0.9, 0.6), 1.5), Vector3(-10, 0, 0))
+	BuildUtils.mesh_box(self, Vector3(0.22, 0.1, 0.02), Vector3(0, 0.33, -0.12), MatLib.emissive(Color(0.15, 0.55, 0.4), 0.5), Vector3(-10, 0, 0))
 	BuildUtils.label(self, "$0.00", Vector3(0, 0.34, -0.105), 24, Color(0.05, 0.2, 0.1), Vector3(-10, 0, 0))
 
 func _clerk_cooperating() -> bool:

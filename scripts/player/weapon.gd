@@ -3,8 +3,8 @@ extends Node3D
 ## Stylised semi-auto pistol. Non-graphic: hits produce dust, sparks, physics
 ## impulses and NPC "knock-down" reactions - never blood or gore.
 
-const HIP := Vector3(0.2, -0.2, -0.42)
-const ADS := Vector3(0.0, -0.118, -0.3)
+const HIP := Vector3(0.17, -0.165, -0.36)
+const ADS := Vector3(0.0, -0.105, -0.27)
 const HIDDEN := Vector3(0.2, -0.6, -0.3)
 const MAG := 12
 const FIRE_DELAY := 0.17
@@ -32,6 +32,7 @@ func _ready() -> void:
 
 func _build_model() -> void:
 	_model = Node3D.new()
+	_model.scale = Vector3.ONE * 0.8
 	add_child(_model)
 	var dark := MatLib.color(Color(0.08, 0.085, 0.09), 0.45, 0.6)
 	var grip := MatLib.color(Color(0.12, 0.1, 0.09), 0.85)

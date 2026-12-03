@@ -64,7 +64,7 @@ func _ready() -> void:
 	mission.start(player)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	hud.toast("Pelican Mart. 11:48 PM. Case the place, then mask up.")
-	if Game.autotest or "--shots" in OS.get_cmdline_user_args():
+	if Game.autotest or Game.shots_dir != "":
 		var t := AutoTest.new()
 		add_child(t)
 
@@ -134,6 +134,7 @@ func _spawn_npcs() -> void:
 		b.hat = d.get("hat", false)
 		b.apron = d.get("apron", false)
 		b.height_scale = d.get("scale", 1.0)
+		b.kneel_on_surrender = d.role != "clerk"
 		n.setup_body(b)
 
 func _setup_audio() -> void:
