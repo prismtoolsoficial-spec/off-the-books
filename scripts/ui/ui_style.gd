@@ -50,7 +50,7 @@ const CONTROLS := [
 	["WASD", "Move"], ["Mouse", "Look"], ["Space", "Jump"], ["Shift", "Sprint"], ["Ctrl / C", "Crouch"],
 	["E", "Interact / pick up / drop"], ["Hold E", "Force, crack, escape"], ["G", "Put on mask (starts the heist)"],
 	["LMB", "Shoot / throw held object"], ["RMB", "Aim (intimidates NPCs)"], ["F", "Shout: \"Everybody down!\""],
-	["R", "Reload"], ["F1 / H", "Toggle this help"], ["Esc", "Pause menu"],
+	["R", "Reload"], ["F1 / H", "Toggle this help"], ["F3", "FPS counter"], ["Esc", "Pause menu (graphics quality)"],
 ]
 
 static func controls_grid(size := 16) -> GridContainer:

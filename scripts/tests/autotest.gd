@@ -38,6 +38,14 @@ func _run() -> void:
 	check("6 NPCs spawned", get_tree().get_nodes_in_group("npc").size() == 6)
 	check("waypoint graph built", main.level.wp.size() > 30)
 	check("mission starts at step 0", main.mission.index == 0)
+	main.apply_quality("low")
+	await wait(0.2)
+	check("low quality preset applies", not main.env.ssao_enabled and get_viewport().scaling_3d_scale < 1.0)
+	main.apply_quality("high")
+	main.pause_menu.open()
+	check("pause menu pauses the game", get_tree().paused)
+	main.pause_menu.resume()
+	check("resume unpauses", not get_tree().paused)
 	# movement via simulated input
 	var start := p.global_position
 	Input.action_press("move_forward")

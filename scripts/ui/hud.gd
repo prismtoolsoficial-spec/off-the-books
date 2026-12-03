@@ -21,6 +21,7 @@ var _crosshair: Control
 var _flash: ColorRect
 var _help_timer := 14.0
 var _mask_strength := 0.0
+var _fps: Label
 
 const VIGNETTE := """
 shader_type canvas_item;
@@ -161,6 +162,11 @@ func _ready() -> void:
 	hv.add_child(UIStyle.label("CONTROLS", 13, UIStyle.ACCENT))
 	hv.add_child(UIStyle.controls_grid(15))
 	hv.add_child(UIStyle.label("F1 to hide", 12, UIStyle.MUTED))
+	_fps = UIStyle.label("", 14, Color(0.7, 1.0, 0.7))
+	_fps.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_fps.position = Vector2(24, -40)
+	_fps.visible = false
+	root.add_child(_fps)
 	Events.objective_changed.connect(_on_objective)
 	Events.hint.connect(toast)
 	Events.loot_collected.connect(func(a, l): toast("+$%d  %s" % [a, l], UIStyle.ACCENT))
@@ -192,6 +198,8 @@ func toast(text: String, col := UIStyle.TEXT) -> void:
 	tw.tween_callback(p.queue_free)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_fps"):
+		_fps.visible = not _fps.visible
 	if event.is_action_pressed("toggle_help"):
 		_help.visible = not _help.visible
 		_help_timer = -1.0
@@ -203,6 +211,8 @@ func _process(delta: float) -> void:
 		_help_timer -= delta
 		if _help_timer <= 0.0:
 			_help.visible = false
+	if _fps.visible:
+		_fps.text = "%d FPS  ·  %.1f ms  ·  %d draw calls  ·  quality %s" % [Engine.get_frames_per_second(), 1000.0 / max(1.0, Engine.get_frames_per_second()), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), Game.quality]
 	var it := player.interactor
 	_prompt.text = it.prompt
 	_prompt_panel.visible = it.prompt != ""

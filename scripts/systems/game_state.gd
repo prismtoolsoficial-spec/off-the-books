@@ -18,6 +18,7 @@ var police_timer := -1.0     # < 0 means police not called yet
 var mission_time := 0.0
 var flags := {}              # mission flags e.g. &"has_key"
 var mouse_sensitivity := 0.0025
+var quality := "high"   # "high" or "low"
 var autotest := false
 var shots_dir := ""
 
@@ -112,3 +113,4 @@ func _setup_input() -> void:
 	_add_key("shout", [KEY_F])
 	_add_key("toggle_help", [KEY_F1, KEY_H])
 	_add_key("pause", [KEY_ESCAPE])
+	_add_key("toggle_fps", [KEY_F3])

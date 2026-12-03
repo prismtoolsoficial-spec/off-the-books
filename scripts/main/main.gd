@@ -31,6 +31,8 @@ var _alarm_snd: AudioStreamPlayer3D
 var _siren: AudioStreamPlayer3D
 var _police_lights: Array[OmniLight3D] = []
 var _ended := false
+var env: Environment
+var moon: DirectionalLight3D
 
 func _ready() -> void:
 	Game.reset()
@@ -62,6 +64,7 @@ func _ready() -> void:
 	Events.alarm_raised.connect(_on_alarm)
 	Events.mission_finished.connect(_on_finished)
 	mission.start(player)
+	apply_quality(Game.quality)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	hud.toast("Pelican Mart. 11:48 PM. Case the place, then mask up.")
 	if Game.autotest or Game.shots_dir != "":
@@ -69,7 +72,7 @@ func _ready() -> void:
 		add_child(t)
 
 func _setup_environment() -> void:
-	var env := Environment.new()
+	env = Environment.new()
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var sm := ProceduralSkyMaterial.new()
@@ -101,7 +104,7 @@ func _setup_environment() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
-	var moon := DirectionalLight3D.new()
+	moon = DirectionalLight3D.new()
 	moon.light_color = Color(0.55, 0.65, 0.9)
 	moon.light_energy = 0.25
 	moon.rotation_degrees = Vector3(-50, -35, 0)
@@ -200,6 +203,19 @@ func _on_finished(success: bool) -> void:
 		Sfx.play_at("van_start", player.global_position, 0.0, 0.0)
 	await get_tree().create_timer(1.2).timeout
 	end_screen.show_result(success)
+
+## "low" trades SSAO, glow, MSAA and some resolution (FSR upscaling) for speed.
+func apply_quality(q: String) -> void:
+	Game.quality = q
+	var low := q == "low"
+	env.ssao_enabled = not low
+	env.glow_enabled = not low
+	moon.shadow_enabled = not low
+	var vp := get_viewport()
+	vp.msaa_3d = Viewport.MSAA_DISABLED if low else Viewport.MSAA_2X
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if low else Viewport.SCALING_3D_MODE_BILINEAR
+	vp.scaling_3d_scale = 0.77 if low else 1.0
+	RenderingServer.directional_shadow_atlas_set_size(1024 if low else 2048, true)
 
 func _restart() -> void:
 	get_tree().paused = false

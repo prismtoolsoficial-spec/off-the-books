@@ -35,6 +35,14 @@ func _ready() -> void:
 		resume()
 		quit_to_menu.emit()))
 	v.add_child(UIStyle.button("Quit to desktop", func(): get_tree().quit()))
+	var qb := UIStyle.button("Graphics: " + Game.quality.to_upper(), func(): pass)
+	qb.pressed.connect(func():
+		var nq := "low" if Game.quality == "high" else "high"
+		var sc := get_tree().current_scene
+		if sc.has_method("apply_quality"):
+			sc.apply_quality(nq)
+		qb.text = "Graphics: " + nq.to_upper())
+	v.add_child(qb)
 	var sens := HBoxContainer.new()
 	sens.add_child(UIStyle.label("Mouse sensitivity ", 15, UIStyle.MUTED))
 	var sl := HSlider.new()
