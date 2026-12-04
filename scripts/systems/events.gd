@@ -14,3 +14,7 @@ signal npc_state_changed(npc: Node, state_name: String)
 signal npc_down(npc: Node)
 signal mission_finished(success: bool)
 signal item_flag(flag: StringName)
+signal police_arrived
+signal player_damaged(amount: float, from: Vector3)
+signal player_died
+signal bullet_hit_npc(npc: Node, headshot: bool, killed: bool)

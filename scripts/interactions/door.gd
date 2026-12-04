@@ -14,6 +14,10 @@ extends Node3D
 @export var open_angle := 100.0
 @export var fake := false                     # decorative, always locked
 @export var locked_message := "Locked"
+@export var pickable := false                 # can be lockpicked by holding E
+@export var pick_time := 5.0
+
+var _unlocked := false
 
 var is_open := false
 var _panel: AnimatableBody3D
@@ -67,22 +71,33 @@ func _ready() -> void:
 		sensor.body_entered.connect(_on_npc_near)
 
 func _on_npc_near(body: Node) -> void:
-	if not is_open and body.is_in_group("npc") and not _is_locked():
+	# staff, guards and police have keys/keycards: only decorative doors stay shut for NPCs
+	if not is_open and body.is_in_group("npc") and not fake and body.get("state") != NPC.State.DOWN:
 		var local := to_local(body.global_position)
 		_swing(true, 1.0 if local.z > 0 else -1.0)
 
 func _is_locked() -> bool:
-	return fake or (required_flag != &"" and not Game.has_flag(required_flag))
+	return fake or (required_flag != &"" and not Game.has_flag(required_flag) and not _unlocked)
 
 func get_prompt(_player: Node) -> String:
 	if _is_locked():
+		if pickable and not fake:
+			return locked_message + "  -  pick the lock"
 		return locked_message
 	return ("Close " if is_open else "Open ") + label_text
 
 func get_hold_time(_player: Node) -> float:
-	return 0.0
+	return pick_time if (_is_locked() and pickable and not fake) else 0.0
+
+func on_hold_tick() -> void:
+	Sfx.play_at("key_pickup", global_position + Vector3.UP, -16.0, 0.3)
 
 func interact(player: Node) -> void:
+	if _is_locked() and pickable and not fake:
+		_unlocked = true
+		Sfx.play_at("door_open", global_position + Vector3.UP, -8.0)
+		Events.hint.emit("Lock picked")
+		return
 	if _is_locked():
 		Sfx.play_at("dry_fire", global_position + Vector3.UP, -6.0)
 		Events.hint.emit(locked_message)
@@ -105,7 +120,7 @@ func _swing(open: bool, dir: float) -> void:
 		_tween.tween_callback(func(): pass)
 
 func open_for_npc() -> void:
-	if not is_open and not _is_locked():
+	if not is_open and not fake:
 		_swing(true, 1.0)
 
 func swing_angle() -> float:

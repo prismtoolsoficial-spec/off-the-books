@@ -51,6 +51,6 @@ func _on_body_entered(_body: Node) -> void:
 		if speed > 5.0:
 			Events.noise_made.emit(global_position, 9.0, &"impact")
 
-func on_bullet_hit(_pos: Vector3, dir: Vector3) -> void:
+func on_bullet_hit(_pos: Vector3, dir: Vector3, _dmg := 0.0) -> void:
 	apply_central_impulse(dir * (3.0 if heavy else 1.6))
 	Sfx.play_at(impact_sound, global_position, -2.0)

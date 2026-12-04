@@ -21,6 +21,11 @@ var interactor: PlayerInteractor
 var weapon: Weapon
 var masked := false
 var input_enabled := true
+const MAX_HP := 100.0
+var hp := MAX_HP
+var dead := false
+var _since_hit := 99.0
+var _drip_t := 0.0
 
 var _shape: CapsuleShape3D
 var _col: CollisionShape3D
@@ -96,8 +101,48 @@ func shout() -> void:
 func add_recoil(amount: float) -> void:
 	_recoil += amount
 
+func is_crouching() -> bool:
+	return _crouching
+
+## Damage from police/guards. Health regenerates after 5 s without hits.
+func take_damage(amount: float, from: Vector3) -> void:
+	if dead:
+		return
+	hp = max(0.0, hp - amount)
+	_since_hit = 0.0
+	_recoil += 0.15
+	Events.player_damaged.emit(amount, from)
+	Sfx.play_at("impact_%d" % randi_range(0, 2), global_position + Vector3.UP * 1.2, -2.0)
+	if randf() < 0.6:
+		Blood.drip(self, global_position + Vector3(randf_range(-0.3, 0.3), 0.5, randf_range(-0.3, 0.3)))
+	if hp <= 0.0:
+		_die()
+
+func _die() -> void:
+	dead = true
+	input_enabled = false
+	interactor.drop()
+	var tw := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(head, "position:y", 0.3, 0.8)
+	tw.parallel().tween_property(head, "rotation:z", 1.2, 0.8)
+	Blood.pool(self, global_position, 1.6)
+	Events.player_died.emit()
+	Events.mission_finished.emit(false)
+
 func _physics_process(delta: float) -> void:
 	_shout_cd = max(0.0, _shout_cd - delta)
+	_since_hit += delta
+	if not dead and _since_hit > 5.0 and hp < MAX_HP:
+		hp = min(MAX_HP, hp + 22.0 * delta)
+	if dead:
+		velocity = Vector3(0, velocity.y - GRAVITY * delta, 0)
+		move_and_slide()
+		return
+	if hp < 40.0:
+		_drip_t -= delta
+		if _drip_t <= 0.0:
+			_drip_t = 1.2
+			Blood.drip(self, global_position)
 	var move := Vector2.ZERO
 	if input_enabled:
 		move = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -173,7 +218,8 @@ func _physics_process(delta: float) -> void:
 	head.rotation.x = _pitch
 
 func _play_step(vol: float) -> void:
-	var inside := StoreBuilder.is_inside_store(global_position)
+	var lvl := get_tree().get_first_node_in_group("level") as LevelBase
+	var inside := lvl != null and lvl.is_indoors(global_position)
 	var n := ("step_tile_%d" if inside else "step_concrete_%d") % randi_range(0, 3)
 	Sfx.play_at(n, global_position, linear_to_db(vol) - 4.0, 0.1)
 

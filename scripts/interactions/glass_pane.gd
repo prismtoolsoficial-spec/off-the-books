@@ -20,7 +20,7 @@ func _ready() -> void:
 	_mesh = BuildUtils.mesh_box(self, size, Vector3.ZERO, MatLib.glass())
 	_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-func on_bullet_hit(pos: Vector3, dir: Vector3) -> void:
+func on_bullet_hit(pos: Vector3, dir: Vector3, _dmg := 0.0) -> void:
 	if broken:
 		return
 	broken = true
